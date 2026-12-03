@@ -1,4 +1,4 @@
-# Who did what
+# Who did what (Meeting Log)
 
 | Date | Member | What they worked on | Files |
 |------|--------|---------------------|-------|
