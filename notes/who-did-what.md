@@ -6,5 +6,6 @@
 |20 Nov 2026| Everyone (Online) | Due to upcoming PLA deadline, we decided to focus on our project and then continue to work on our questions since PLA deadline was more tight | |
 | 27 Nov 2026 |Everyone (Online) | Allocated outstanding weekly tasks to the rest of the members and set deadline of next week to have first complete refined draft of all questions complete | |
 | 4 Dec 2026| Everyone |Peer assessed everyones questions, agreed to upload out stronger drafts by the end of the weekend and worked with the sample report C on QMPlus Week 11 to improve our reports for each Question ||
+| 11 Dec 2026 |Everyone (Hopefully) |AIM: Combine all of our questions into one document and agreed to have a few online meetings over the winter break | |
 
 
