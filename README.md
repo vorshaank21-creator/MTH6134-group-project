@@ -14,7 +14,7 @@ MTH6134 Statistical Modelling II group project, QMUL 2026–27
 ## Folder structure
 
 - `code/` – all R code, including exploratory work
-- `data/` – the two project datasets
+- `data/` – the two relevant datasets (ashford_matches and league_players)
 - `outputs/` – plots and outputs
 - `notes/` – decision-notes and who-did-what
 - `reports/` – final group report and individual reports
