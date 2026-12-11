@@ -1,0 +1,198 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb}
+\usepackage{pgfplots,caption,titlesec,listings,xcolor}
+\pgfplotsset{compat=1.18}
+\captionsetup{font=footnotesize,labelfont=bf,skip=2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+\linespread{0.95}
+\titleformat{\section}{\bfseries\normalsize}{}{0pt}{}
+\titlespacing*{\section}{0pt}{4pt}{1pt}
+\lstdefinestyle{rcode}{language=R,basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false}
+\begin{document}
+\begin{center}
+\textbf{Question 3: What affects how many goals Ashford score, and does home advantage depend on opponent strength?}
+\end{center}
+\vspace{-8pt}
+\section{Introduction}
+This analysis examines how venue and opponent ranking relate to Ashford's goals, their relative contributions, and whether home advantage changes with opposition strength.
+\section{Exploratory Data Analysis}
+Across 46 matches, Ashford averaged 1.74 goals at home versus 0.87 away. Each opponent was faced at both venues. Figure~1 shows more goals against weaker opponents ($r=0.343$). Home scoring variance (2.93) exceeded its mean (1.74), partly due to an eight-goal home win against the bottom-ranked side; its influence warrants checking.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.79\linewidth,height=3.55cm,axis lines=left,xmin=0,xmax=25,ymin=0,ymax=8.4,
+xtick={1,5,10,15,20,24},ytick={0,2,4,6,8},
+xlabel={Opponent rank (higher = weaker)},ylabel={Goals scored},
+xlabel style={font=\footnotesize},ylabel style={font=\footnotesize},tick label style={font=\footnotesize},
+legend columns=2,legend cell align=left,legend style={column sep=12pt,font=\footnotesize,draw=none,fill=none,at={(.5,1.03)},anchor=south},
+every axis plot/.append style={line width=.8pt}]
+\addplot+[only marks,mark=square*,mark size=1.25pt,color=blue!70!black] coordinates {(1.0000,2.0000) (3.0000,0.0000) (4.0000,1.0000) (6.0000,2.0000) (20.0000,3.0000) (2.0000,0.0000) (18.0000,0.0000) (24.0000,8.0000) (7.0000,1.0000) (23.0000,2.0000) (5.0000,2.0000) (10.0000,1.0000) (15.0000,0.0000) (14.0000,2.0000) (11.0000,0.0000) (12.0000,1.0000) (16.0000,2.0000) (17.0000,1.0000) (8.0000,3.0000) (13.0000,2.0000) (19.0000,3.0000) (21.0000,3.0000) (22.0000,1.0000)};
+\addlegendentry{Home}
+\addplot+[only marks,mark=o,mark size=1.35pt,color=orange!85!black] coordinates {(1.0000,0.0000) (3.0000,0.0000) (4.0000,0.0000) (6.0000,2.0000) (20.0000,1.0000) (2.0000,1.0000) (18.0000,2.0000) (24.0000,3.0000) (7.0000,0.0000) (23.0000,2.0000) (5.0000,2.0000) (10.0000,1.0000) (15.0000,0.0000) (14.0000,1.0000) (11.0000,1.0000) (12.0000,1.0000) (16.0000,1.0000) (17.0000,0.0000) (8.0000,1.0000) (13.0000,0.0000) (19.0000,0.0000) (21.0000,1.0000) (22.0000,0.0000)};
+\addlegendentry{Away}
+\addplot+[no marks,color=blue!70!black,domain=1:24,samples=80] {exp(-0.219454+0.693147+0.054348*(x-12.5))};
+\addplot+[no marks,color=orange!85!black,domain=1:24,samples=80] {exp(-0.219454+0.054348*(x-12.5))};
+\end{axis}\end{tikzpicture}
+\captionof{figure}{Observed goals (points) and fitted Poisson means (curves) by venue and opponent rank.}
+\end{center}
+\vspace{-5pt}
+\section{Model Specification and Selection}
+For match $i$, goals $Y_i$ were modelled as independent $\operatorname{Poisson}(\mu_i)$ counts, with $\log\mu_i=\beta_0+\beta_1H_i+\beta_2R_i$; $H_i=1$ denotes home and $R_i$ is opponent rank. The log link ensures positive expected counts. Likelihood ratio tests compared baseline, single-factor, additive and interaction models. Ranking alone reduced deviance by 8.26 ($p=0.004$), versus 6.80 for venue ($p=0.009$). Both remained informative jointly ($p<0.01$ each). The interaction added little fit (LRT $=0.36$, 1 df, $p=0.548$), favouring the additive model (AIC 133.43 versus 135.07).
+\section{Results and Interpretation}
+\begin{center}
+\vspace{-3pt}
+\normalsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{0.53\linewidth}cc@{}}
+\hline
+\textbf{Comparison} & \textbf{Goal ratio} & \textbf{95\% CI} \\
+\hline
+Home versus away (additive model) & 2.000 & 1.169--3.421 \\
+Opponent rank: one-place increase (additive) & 1.056 & 1.016--1.097 \\
+Interaction: change in home ratio per rank & 1.025 & 0.946--1.110 \\
+\hline
+\end{tabular}
+\captionof{table}{Estimated expected-goal ratios and 95\% Wald confidence intervals.}
+\vspace{-4pt}
+\end{center}
+Holding opponent rank fixed, Ashford's expected goals were approximately \textbf{twice as high at home}. At a fixed venue, each one-place increase in numerical rank (a weaker opponent) was associated with about \textbf{5.6\% more expected goals}; a 15-place difference corresponded to a 2.26-fold ratio. Ranking improved standalone fit slightly more than venue, but both remained informative jointly. In the interaction model, each one-place increase in rank was estimated to multiply the home-to-away goal ratio by 1.025---an estimated \textbf{2.5\% increase} in relative home advantage. However, the confidence interval includes 1 and the interaction test was not significant ($p=0.548$): this data set does not establish that home advantage depends on opponent strength.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[at={(0,0)},anchor=south west,width=.46\linewidth,height=3.05cm,
+axis lines=left,xtick={.5,1.5,2.5},ytick={-2,0,2},
+xlabel={Fitted goals},ylabel={Std. deviance residual},
+label style={font=\footnotesize},tick label style={font=\footnotesize},title={Residuals vs fitted},title style={font=\footnotesize},
+xmin=.3,xmax=3.2,ymin=-2.6,ymax=2.9]
+\addplot+[only marks,mark=*,mark size=.65pt,color=blue!65!black] coordinates {(0.860,1.096) (0.958,-1.442) (1.012,-0.012) (1.128,0.764) (2.414,0.379) (0.908,-1.407) (2.165,-2.147) (3.000,2.606) (1.191,-0.186) (2.842,-0.567) (1.068,0.832) (1.402,-0.367) (1.840,-1.964) (1.742,0.195) (1.480,-1.762) (1.563,-0.494) (1.942,0.042) (2.051,-0.838) (1.258,1.355) (1.650,0.270) (2.286,0.467) (2.549,0.289) (2.691,-1.258) (0.430,-0.953) (0.479,-1.005) (0.506,-1.032) (0.564,1.516) (1.207,-0.201) (0.454,0.718) (1.083,0.811) (1.500,1.146) (0.595,-1.117) (1.421,0.483) (0.534,1.571) (0.701,0.343) (0.920,-1.389) (0.871,0.138) (0.740,0.293) (0.781,0.242) (0.971,0.030) (1.025,-1.471) (0.629,0.441) (0.825,-1.313) (1.143,-1.562) (1.274,-0.263) (1.346,-1.720)};
+\addplot+[black,dashed,domain=.3:3.2,no marks] {0};
+\end{axis}
+\begin{axis}[at={(.54\linewidth,0)},anchor=south west,width=.46\linewidth,height=3.05cm,
+axis lines=left,xtick={-2,0,2},ytick={-2,0,2},
+xlabel={Theoretical quantiles},ylabel={Ordered residual},
+label style={font=\footnotesize},tick label style={font=\footnotesize},title={Normal Q--Q},title style={font=\footnotesize},
+xmin=-2.6,xmax=2.6,ymin=-2.6,ymax=2.9]
+\addplot+[only marks,mark=*,mark size=.65pt,color=blue!65!black] coordinates {(-2.295,-2.147) (-1.844,-1.964) (-1.604,-1.762) (-1.432,-1.720) (-1.294,-1.562) (-1.177,-1.471) (-1.074,-1.442) (-0.982,-1.407) (-0.897,-1.389) (-0.819,-1.313) (-0.745,-1.258) (-0.674,-1.117) (-0.608,-1.032) (-0.543,-1.005) (-0.481,-0.953) (-0.421,-0.838) (-0.362,-0.567) (-0.304,-0.494) (-0.248,-0.367) (-0.192,-0.263) (-0.137,-0.201) (-0.082,-0.186) (-0.027,-0.012) (0.027,0.030) (0.082,0.042) (0.137,0.138) (0.192,0.195) (0.248,0.242) (0.304,0.270) (0.362,0.289) (0.421,0.293) (0.481,0.343) (0.543,0.379) (0.608,0.441) (0.674,0.467) (0.745,0.483) (0.819,0.718) (0.897,0.764) (0.982,0.811) (1.074,0.832) (1.177,1.096) (1.294,1.146) (1.432,1.355) (1.604,1.516) (1.844,1.571) (2.295,2.606)};
+\end{axis}
+\end{tikzpicture}
+\captionof{figure}{Standardised deviance residuals against fitted goals (left) and normal Q--Q plot (right) for the selected model.}
+\end{center}
+\vspace{-5pt}
+\section{Model Fit and Limitations}
+Residual deviance (49.78 on 43 df, $p=0.221$) and Pearson dispersion (0.99) give no clear evidence of poor fit or overdispersion, although low expected counts weaken the approximation. Figure~2 shows no systematic residual trend, but two residuals exceed $|2|$ and the Q--Q tails deviate. The eight-goal match had Cook's distance $\approx0.64$. Excluding this match reduced the estimated home-to-away goal ratio from 2.00 to 1.71. Neither match location nor opponent ranking then remained statistically significant at the 5\% level ($p=0.061$ and $p=0.105$, respectively), suggesting that the evidence for both associations is sensitive to this unusually high-scoring match. Further model limitations include the possibility that repeated opponents may compromise independence; rankings incompletely measure strength, and unmeasured match conditions may partly explain both associations, preventing causal attribution.
+\section{Conclusion}
+Home venue and weaker opposition were associated with more goals. The interaction was unsupported, and both associations were sensitive to the eight-goal match.
+\clearpage
+\section*{Appendix: Reproducible R Code}
+
+
+The code is self-contained (base R only), reproducing the reported statistics and both figures without a separate dataset.
+\lstset{style=rcode}
+\begin{lstlisting}
+# QUESTION 3 -- self-contained, base R only. Run in a fresh R session.
+# Match observations, recorded in the original row order.
+matches <- data.frame(
+  home_away = factor(c("Home", "Home", "Home", "Home", "Home", "Home", "Home", "Home", "Home", "Home", "Home", "Home",
+    "Home", "Home", "Home", "Home", "Home", "Home", "Home", "Home", "Home", "Home", "Home", "Away",
+    "Away", "Away", "Away", "Away", "Away", "Away", "Away", "Away", "Away", "Away", "Away", "Away",
+    "Away", "Away", "Away", "Away", "Away", "Away", "Away", "Away", "Away", "Away"), levels = c("Away", "Home")),
+  goals_scored = c(2, 0, 1, 2, 3, 0, 0, 8, 1, 2, 2, 1,
+    0, 2, 0, 1, 2, 1, 3, 2, 3, 3, 1, 0,
+    0, 0, 2, 1, 1, 2, 3, 0, 2, 2, 1, 0,
+    1, 1, 1, 1, 0, 1, 0, 0, 1, 0),
+  goals_conceded = c(1, 1, 0, 0, 1, 2, 0, 0, 1, 0, 0, 0,
+    0, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 2,
+    2, 1, 1, 0, 3, 1, 1, 0, 0, 3, 1, 1,
+    1, 0, 0, 1, 0, 2, 1, 2, 1, 1),
+  opponent_rank = c(1, 3, 4, 6, 20, 2, 18, 24, 7, 23, 5, 10,
+    15, 14, 11, 12, 16, 17, 8, 13, 19, 21, 22, 1,
+    3, 4, 6, 20, 2, 18, 24, 7, 23, 5, 10, 15,
+    14, 11, 12, 16, 17, 8, 13, 19, 21, 22)
+)
+stopifnot(nrow(matches) == 46)
+matches$home <- as.integer(matches$home_away == "Home")
+matches$rank_c <- matches$opponent_rank - 12.5
+
+# Descriptive results and group-balanced context.
+print(aggregate(goals_scored ~ home_away, matches, mean))
+print(var(subset(matches, home == 1)$goals_scored))
+print(cor(matches$goals_scored, matches$opponent_rank))
+print(cor(matches$goals_scored, matches$goals_conceded))
+print(table(matches$home_away, matches$opponent_rank))
+
+# Five candidate Poisson models: baseline, single factors, joint, interaction.
+m0 <- glm(goals_scored ~ 1, family = poisson, data = matches)
+mH <- glm(goals_scored ~ home, family = poisson, data = matches)
+mR <- glm(goals_scored ~ rank_c, family = poisson, data = matches)
+mA <- glm(goals_scored ~ home + rank_c, family = poisson, data = matches)
+mI <- glm(goals_scored ~ home * rank_c, family = poisson, data = matches)
+models <- list(Baseline=m0, Home=mH, Rank=mR,
+               Additive=mA, Interaction=mI)
+print(data.frame(Model=names(models),
+                 Deviance=sapply(models, deviance),
+                 AIC=sapply(models, AIC)), row.names=FALSE)
+# Each LRT tests whether the added term improves fit (null: smaller model adequate).
+print(anova(m0, mH, test="Chisq"))
+print(anova(m0, mR, test="Chisq"))
+print(anova(mR, mA, test="Chisq"))
+print(anova(mH, mA, test="Chisq"))
+print(anova(mA, mI, test="Chisq"))
+
+# Adjusted goal ratios and 95% Wald confidence intervals.
+print(summary(mA))
+print(exp(cbind(Ratio=coef(mA), confint.default(mA))))
+# The optional interaction term: extra home/away ratio per rank position.
+print(exp(cbind(Ratio=coef(mI), confint.default(mI))))
+b <- coef(mA)["rank_c"]; se <- sqrt(vcov(mA)["rank_c","rank_c"])
+print(exp(15 * c(Ratio=b, Lower=b-1.96*se, Upper=b+1.96*se)))
+scenarios <- expand.grid(home=c(0,1), opponent_rank=c(5,20))
+scenarios$rank_c <- scenarios$opponent_rank - 12.5
+scenarios$expected_goals <- predict(mA, scenarios, type="response")
+print(scenarios)
+
+# Goodness of fit, residuals, dispersion and influence.
+print(c(Residual_deviance=deviance(mA), df=df.residual(mA),
+        GOF_p=pchisq(deviance(mA), df.residual(mA),
+                     lower.tail=FALSE)))
+stdres <- rstandard(mA, type="deviance")
+print(range(stdres))
+print(sum(abs(stdres) > 2))
+print(sum(residuals(mA, type="pearson")^2)/df.residual(mA))
+print(c(Max_Cook=max(cooks.distance(mA)),
+        Which_match=which.max(cooks.distance(mA))))
+par(mfrow=c(1,2))
+plot(fitted(mA), stdres, pch=16, cex=0.8,
+     xlab="Fitted expected goals", ylab="Std deviance residual")
+abline(h=0,lty=2)
+qqnorm(stdres, pch=16, cex=0.8)
+qqline(stdres, col="gray50")
+par(mfrow=c(1,1))
+
+# Sensitivity: investigate, but do not automatically discard, 8-goal match.
+omit <- with(matches, home==1 & opponent_rank==24 & goals_scored==8)
+stopifnot(sum(omit)==1)
+ms <- glm(goals_scored ~ home + rank_c, family=poisson,
+          data=matches[!omit,])
+print(summary(ms))
+print(exp(coef(ms)["home"]))
+
+# Reproduce Figure 1 (observations and additive fitted curves).
+plot(goals_scored ~ opponent_rank, data=matches, type="n",
+     xlab="Opponent rank (higher = weaker)", ylab="Goals scored",
+     ylim=c(0,8.5))
+points(goals_scored ~ opponent_rank,
+       data=matches[matches$home==1,], pch=15, col="steelblue4")
+points(goals_scored ~ opponent_rank,
+       data=matches[matches$home==0,], pch=1, col="darkorange3")
+rank_seq <- seq(1,24,length.out=200)
+for (h in c(0,1)) {
+  new <- data.frame(home=h, rank_c=rank_seq-12.5)
+  lines(rank_seq, predict(mA,new,type="response"),lwd=2,
+        col=if (h==1) "steelblue4" else "darkorange3")
+}
+legend("topleft", c("Home", "Away"), pch=c(15,1),
+       col=c("steelblue4","darkorange3"), bty="n")
+
+\end{lstlisting}
+\end{document}
