@@ -1,4 +1,4 @@
-## Group Contributions
+## Group Contributions Summary
 
 *Note: Additional information on individual contributions can be found in the commit history of this shared workspace.*
 
