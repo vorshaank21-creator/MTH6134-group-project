@@ -13,11 +13,22 @@ Record each analytical decision: what we decided, when, and why.
 
 ## Q1 model
 
-To be added.
+- **Decision:** Binomial logistic regression using age, training load, previous injuries, and an age × training load interaction. 
+- **When:** 23rd November 2026
+- **Alternatives considered:**
+  - A fuller model including BMI, minutes played, position, and interactions between training load and both position and previous injuries.
+- **Reason:** Injury is a binary outcome, so logistic regression was appropriate. Backward selection using likelihood-ratio tests removed terms that did not provide sufficient additional explanatory value. The age × training load interaction was retained because the association between training load and injury differed significantly with age (p < 0.001). Previous injuries also remained important (p < 0.001). The simpler model was preferred because it retained the main associations without unnecessary complexity.
+- **Who was involved:** Juan, Vorshaan, Shaima
+
 
 ## Q2 model
+- **Decision:** Compare injury rates between teams before and after adjusting for player characteristics using logistic regression. A random-intercept model was also fitted to investigate variation between teams.
+- **When:**  8th December 2026
+- **Alternatives considered:**
+  - Comparing raw team injury rates without adjusting for player characteristics, and including team effects alongside the player-level model selected in Q1.
+- **Reason:** Differences in injury rates could reflect differences in the players rather than the teams themselves. Adding team effects did not significantly improve model fit before adjustment (p = 0.40) or after adjustment (p = 0.57). The random-intercept model also estimated no additional between-team variation. The simpler player-level model was therefore preferred, although individual teams were examined for unusual injury rates.
+- **Who was involved:** Juan, Vorshaan, Adam
 
-To be added.
 
 ## Q3 model
 
